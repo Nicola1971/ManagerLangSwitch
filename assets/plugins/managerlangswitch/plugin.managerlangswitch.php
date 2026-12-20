@@ -1,6 +1,6 @@
 <?php
 /**
- * ManagerLangSwitch 1.1.3 for Evolution CMS 1.4.x, 3.1.x and 3.5.x
+ * ManagerLangSwitch 1.1.5 for Evolution CMS 1.4.x, 3.1.x and 3.5.x
  *
  * Adds a dropdown to the manager menu bar that switches the manager language
  * of the current user in one click. The choice is stored as the user's own
@@ -36,7 +36,7 @@ $eventName = $evo->event->name;
  * Configuration
  * ------------------------------------------------------------------------- */
 $mlsPosition    = (isset($position) && $position === 'mainmenu') ? 'mainmenu' : 'topbar';
-$mlsLabel       = (isset($label) && in_array($label, array('name', 'code', 'both'), true)) ? $label : 'name';
+$mlsLabel       = (isset($label) && in_array($label, array('name', 'code', 'both'), true)) ? $label : 'both';
 $mlsShowDefault = !isset($showDefault) || $showDefault !== 'no';
 $mlsLangsParam  = isset($languages) ? (string)$languages : '';
 $mlsMenuIndex   = (isset($menuIndex) && is_numeric($menuIndex)) ? (int)$menuIndex : 90;
@@ -211,21 +211,26 @@ $mlsShort = function ($code) use ($mlsIso) {
     return strtoupper(strlen($iso) > 5 ? substr($iso, 0, 2) : $iso);
 };
 
-// Display text per language; names shared by two 1.4 files get their file name added.
+// Display text per language, the same on every version:
+//   name = Italiano, code = IT, both = Italiano (IT)
+// The code is the short ISO code (1.4 "italian" -> IT). When two 1.4 files are the same
+// language (francais, francais-utf8) the file name is added so the two can be told apart.
 $mlsTexts = array();
 $mlsCount = array();
 foreach ($mlsLangs as $code) {
     $iso = $mlsIso($code);
-    $name = isset($mlsNames[$iso]) ? $mlsNames[$iso] : ucfirst($code);
-    $mlsTexts[$code] = $name;
-    $mlsCount[$name] = isset($mlsCount[$name]) ? $mlsCount[$name] + 1 : 1;
+    $mlsTexts[$code] = isset($mlsNames[$iso]) ? $mlsNames[$iso] : ucfirst($code);
+    $mlsCount[$iso] = isset($mlsCount[$iso]) ? $mlsCount[$iso] + 1 : 1;
 }
 foreach ($mlsTexts as $code => $name) {
-    $tag = $mlsLegacy ? $code : strtoupper($code);
+    $short = $mlsShort($code);
+    $file = $mlsCount[$mlsIso($code)] > 1 ? $code : '';
     if ($mlsLabel === 'code') {
-        $mlsTexts[$code] = $tag;
-    } elseif ($mlsLabel === 'both' || $mlsCount[$name] > 1) {
-        $mlsTexts[$code] = $name . ' (' . $tag . ')';
+        $mlsTexts[$code] = $short . ($file !== '' ? ' (' . $file . ')' : '');
+    } elseif ($mlsLabel === 'both') {
+        $mlsTexts[$code] = $name . ' (' . $short . ($file !== '' ? ', ' . $file : '') . ')';
+    } else {
+        $mlsTexts[$code] = $name . ($file !== '' ? ' (' . $file . ')' : '');
     }
 }
 
@@ -274,7 +279,7 @@ $mlsItems = array();
 if ($mlsShowDefault) {
     $mlsItems[] = array(
         'id'     => 'mls_default',
-        'text'   => $mlsT['default'] . ' (' . ($mlsLegacy ? $mlsSystem : strtoupper($mlsSystem)) . ')',
+        'text'   => $mlsT['default'] . ' (' . $mlsShort($mlsSystem) . ')',
         'url'    => $mlsUrl('_default'),
         'active' => !$mlsHasOwn,
         'lang'   => '',
