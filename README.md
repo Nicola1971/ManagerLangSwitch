@@ -2,6 +2,8 @@
 
 Adds a language dropdown to the manager menu bar. One click switches the manager language **of the current user** and reloads the manager; open tabs are restored by the manager as after any reload.
 
+**more info and instructions:** https://www.tattoocms.it/extras/plugins/managerlangswitch.html
+
 - The choice is saved as the user's own `manager_language` setting (the same field as in the user profile). Other users and the system language do not change.
 - **System language (XX)** removes the user's own setting, so the user follows the system language again.
 - Only languages actually installed are offered, with their native names (Italiano, Deutsch, Українська…).
