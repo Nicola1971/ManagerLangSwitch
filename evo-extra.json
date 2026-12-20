@@ -1,0 +1,9 @@
+{
+  "name": "ManagerLangSwitch",
+  "type": "plugin",
+  "name_in_evo": "ManagerLangSwitch",
+  "category": "Manager",
+  "description": "Dropdown in the Evo manager menu to switch the manager language of the current user in one click.",
+  "author": "Nicola1971",
+  "image": "assets/plugins/managerlangswitch/thumb.webp"
+}
